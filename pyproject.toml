@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "local-seo-lead-audit"
+version = "0.1.0"
+description = "Audit local business websites for SEO issues, detect WordPress, and rank them as agency outreach leads. Standard library only."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Ahmed Ali" }]
+keywords = ["seo", "local-seo", "wordpress", "lead-generation", "website-audit", "agency"]
+classifiers = [
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Internet :: WWW/HTTP :: Site Management",
+]
+
+[project.scripts]
+local-seo-lead-audit = "local_seo_lead_audit.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
