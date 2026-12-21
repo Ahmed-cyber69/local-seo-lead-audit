@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "local-seo-lead-audit"
-version = "0.1.0"
+version = "0.2.0"
 description = "Audit local business websites for SEO issues, detect WordPress, and rank them as agency outreach leads. Standard library only."
 readme = "README.md"
 requires-python = ">=3.10"
