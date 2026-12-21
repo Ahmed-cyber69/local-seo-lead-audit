@@ -86,6 +86,9 @@ Options:
 | `NO_VIEWPORT` | No mobile viewport meta tag |
 | `NO_SCHEMA` | No JSON-LD structured data (important for local SEO) |
 | `NO_H1` | No `<h1>` heading |
+| `MULTIPLE_H1` | More than one `<h1>` heading |
+| `NO_CANONICAL` | No canonical link tag |
+| `MISSING_OG_TAGS` | Missing Open Graph title/description (broken-looking social shares) |
 | `UNREACHABLE` | Site could not be fetched at all |
 
 ## Lead scoring
