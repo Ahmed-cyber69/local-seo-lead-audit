@@ -105,6 +105,17 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Only keep leads whose site runs WordPress",
     )
+    parser.add_argument(
+        "--min-score",
+        type=int,
+        default=0,
+        help="Only keep leads with a score at or above this value",
+    )
+    parser.add_argument(
+        "--hot-only",
+        action="store_true",
+        help="Only keep HOT leads (score 70+)",
+    )
     args = parser.parse_args(argv)
 
     businesses = read_input(args.input)
@@ -115,6 +126,10 @@ def main(argv: list[str] | None = None) -> int:
     rows = run(businesses, timeout=args.timeout, workers=args.workers)
     if args.wordpress_only:
         rows = [r for r in rows if r["is_wordpress"]]
+    if args.hot_only:
+        rows = [r for r in rows if r["tier"] == "HOT"]
+    if args.min_score:
+        rows = [r for r in rows if r["score"] >= args.min_score]
 
     out = sys.stdout if args.output == "-" else open(args.output, "w", newline="", encoding="utf-8")
     try:
