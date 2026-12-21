@@ -8,7 +8,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from local_seo_lead_audit.audit import (
     MISSING_META_DESC,
+    MISSING_OG_TAGS,
     MISSING_TITLE,
+    MULTIPLE_H1,
+    NO_CANONICAL,
     NO_H1,
     NO_SCHEMA,
     NO_SSL,
@@ -25,6 +28,9 @@ GOOD_PAGE = """
 <meta name="description" content="Fast local plumbers in Galway.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="WordPress 6.7">
+<meta property="og:title" content="Joe's Plumbing | Galway">
+<meta property="og:description" content="Fast local plumbers in Galway.">
+<link rel="canonical" href="https://example.ie/">
 <script type="application/ld+json">{"@type":"LocalBusiness"}</script>
 </head><body>
 <h1>Joe's Plumbing</h1>
@@ -46,13 +52,26 @@ class AnalyseHtmlTests(unittest.TestCase):
         result = analyse_html(BARE_PAGE, "http://example.ie")
         self.assertEqual(
             set(result["issues"]),
-            {MISSING_TITLE, MISSING_META_DESC, NO_SSL, NO_VIEWPORT, NO_SCHEMA, NO_H1},
+            {MISSING_TITLE, MISSING_META_DESC, NO_SSL, NO_VIEWPORT, NO_SCHEMA, NO_H1,
+             NO_CANONICAL, MISSING_OG_TAGS},
         )
         self.assertFalse(result["is_wordpress"])
 
     def test_wordpress_detection_via_link_header(self):
         headers = {"Link": '<https://example.ie/wp-json/>; rel="https://api.w.org/"'}
         self.assertTrue(detect_wordpress("<html></html>", headers))
+
+    def test_multiple_h1_flagged(self):
+        page = GOOD_PAGE.replace("</body>", "<h1>Second heading</h1></body>")
+        result = analyse_html(page, "https://example.ie")
+        self.assertEqual(result["issues"], [MULTIPLE_H1])
+
+    def test_partial_og_tags_flagged(self):
+        page = GOOD_PAGE.replace(
+            '<meta property="og:description" content="Fast local plumbers in Galway.">', ""
+        )
+        result = analyse_html(page, "https://example.ie")
+        self.assertEqual(result["issues"], [MISSING_OG_TAGS])
 
     def test_malformed_html_does_not_crash(self):
         result = analyse_html("<html><head><title>Oops", "https://example.ie")
