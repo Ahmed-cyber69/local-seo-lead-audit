@@ -31,6 +31,9 @@ SLOW_TTFB = "SLOW_TTFB"
 NO_VIEWPORT = "NO_VIEWPORT"
 NO_SCHEMA = "NO_SCHEMA"
 NO_H1 = "NO_H1"
+MULTIPLE_H1 = "MULTIPLE_H1"
+NO_CANONICAL = "NO_CANONICAL"
+MISSING_OG_TAGS = "MISSING_OG_TAGS"
 UNREACHABLE = "UNREACHABLE"
 
 SLOW_TTFB_SECONDS = 1.0
@@ -70,6 +73,8 @@ class _PageParser(HTMLParser):
         self.generator = ""
         self.h1_count = 0
         self.has_schema = False
+        self.has_canonical = False
+        self.og_tags: set[str] = set()
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         attr = {k.lower(): (v or "") for k, v in attrs}
@@ -83,10 +88,15 @@ class _PageParser(HTMLParser):
                 self.has_viewport = True
             elif name == "generator":
                 self.generator = attr.get("content", "")
+            prop = attr.get("property", "").lower()
+            if prop in ("og:title", "og:description") and attr.get("content", "").strip():
+                self.og_tags.add(prop)
         elif tag == "h1":
             self.h1_count += 1
         elif tag == "script" and attr.get("type", "").lower() == "application/ld+json":
             self.has_schema = True
+        elif tag == "link" and "canonical" in attr.get("rel", "").lower().split():
+            self.has_canonical = bool(attr.get("href", "").strip())
 
     def handle_endtag(self, tag: str) -> None:
         if tag == "title":
@@ -136,6 +146,12 @@ def analyse_html(html: str, url: str, headers: dict[str, str] | None = None) -> 
         issues.append(NO_SCHEMA)
     if parser.h1_count == 0:
         issues.append(NO_H1)
+    elif parser.h1_count > 1:
+        issues.append(MULTIPLE_H1)
+    if not parser.has_canonical:
+        issues.append(NO_CANONICAL)
+    if parser.og_tags != {"og:title", "og:description"}:
+        issues.append(MISSING_OG_TAGS)
 
     return {
         "title": parser.title,
